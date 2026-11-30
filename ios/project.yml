@@ -1,0 +1,23 @@
+name: ShunStation
+options:
+  deploymentTarget:
+    iOS: '15.0'
+targets:
+  ShunStation:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+      - path: Web/index.html
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.shun.station
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Shun Station
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: 'UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight'
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        TARGETED_DEVICE_FAMILY: 1
+        SWIFT_VERSION: 5.0
+        MARKETING_VERSION: '0.1'
+        CURRENT_PROJECT_VERSION: 1
