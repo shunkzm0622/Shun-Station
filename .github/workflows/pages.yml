@@ -1,0 +1,35 @@
+name: Publish web updates
+on:
+  workflow_dispatch:
+  push:
+    paths: ['site/**', '.github/workflows/pages.yml']
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          root=pathlib.Path('site')
+          version=int((root/'version.txt').read_text())
+          assert version >= 1
+          data=(root/'index.html').read_bytes()
+          (root/'web-update.json').write_text(json.dumps(dict(version=version,url='index.html',sha256=hashlib.sha256(data).hexdigest(),minNative=1)))
+          PY
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
+        id: deploy
