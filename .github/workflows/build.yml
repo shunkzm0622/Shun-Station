@@ -1,0 +1,23 @@
+name: Build Shun Station
+on:
+  workflow_dispatch:
+  push:
+    paths: ['ios/**', '.github/workflows/build.yml']
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: cd ios && xcodegen generate
+      - run: xcodebuild -project ios/ShunStation.xcodeproj -scheme ShunStation -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/ShunStation.app Payload/
+          zip -qr ShunStation-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ShunStation-iOS-unsigned
+          path: ShunStation-unsigned.ipa
